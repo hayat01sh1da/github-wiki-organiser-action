@@ -5,7 +5,8 @@
 [![Daily Runtime Update - Action](https://github.com/hayat01sh1da/github-wiki-organiser-action/workflows/Daily%20Runtime%20Update%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/github-wiki-organiser-action/actions?query=workflow%3A%22Daily%20Runtime%20Update%20-%20Action%22)
 
 Organise (organize) a GitHub wiki from a scheduled workflow: regenerate `Home.md` and `_Sidebar.md` grouped by the Owner/Category declared on the first line of each page (English and Japanese labels built in), or export reports of the pages whose owner or category is unknown.  
-This action is a thin adapter over the [`spreen-wiki`](https://pypi.org/project/spreen-wiki/) PyPI package (also published [as a RubyGem](https://rubygems.org/gems/spreen-wiki)): it checks out your wiki, runs the `wiki-organise` CLI, commits and pushes when there is a diff, and optionally notifies Slack.
+This action is a thin adapter over the [`spreen-wiki`](https://pypi.org/project/spreen-wiki/) PyPI package (also published [as a RubyGem](https://rubygems.org/gems/spreen-wiki) and [on npm](https://www.npmjs.com/package/spreen-wiki)): it checks out your wiki, runs the `wiki-organise` CLI, commits and pushes when there is a diff, and optionally notifies Slack.  
+Its source code is in the repository [hayat01sh1da/spreen-wiki](https://github.com/hayat01sh1da/spreen-wiki).
 
 ## 1. Usage
 
@@ -25,7 +26,7 @@ jobs:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
-      - uses: hayat01sh1da/github-wiki-organiser-action@v0.1.2
+      - uses: hayat01sh1da/github-wiki-organiser-action@v1
         with:
           group-by: Owner
           language: English
@@ -65,7 +66,7 @@ Persistent settings, custom labels and additional languages go into a [`.spreen.
 
 ## 5. Versioning
 
-- Pin the exact tag (`@v0.1.2`) or a commit SHA for now; a floating major (`@v1`) arrives with `v1.0.0` after validation on a real wiki, and from then on pinning `@v1` receives fixes automatically.
+- `@v1` receives fixes and new features automatically; breaking changes come with a new major version. For a fixed version, pin the exact tag (`@v1.0.0`) or a commit SHA.
 - Each action release pins an exact `spreen-wiki` package version internally, so existing tags keep their behaviour; package upgrades arrive via new action releases.
 
 ## 6. Development
