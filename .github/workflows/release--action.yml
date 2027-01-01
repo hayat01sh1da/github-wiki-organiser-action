@@ -1,0 +1,107 @@
+# This workflow publishes the GitHub Release of a pushed version tag, with the
+# notes of that version from CHANGELOG.md, and then moves the floating major tag
+# (e.g. v1), which brings the version to every workflow that uses it.
+#
+# A failed run can be repeated: an existing release stays as it is.
+# The workflow is identical in all action repositories of this owner.
+
+name: Release - Action
+
+on:
+  push:
+    tags:
+      # Full versions only, so that the floating tags do not match.
+      - v[0-9]+.[0-9]+.[0-9]+
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all tags, and master
+
+      - name: Check that the tagged commit is on master
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "::error::${GITHUB_REF_NAME} is not on master."
+            exit 1
+          fi
+
+      - name: Compose the release notes
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          section="$(awk -v heading="## [${version}]" '
+            /^## \[/ { found = index($0, heading) == 1; next }
+            found { sub(/^### /, "## "); print }
+          ' CHANGELOG.md)"
+          if [ -z "${section//[[:space:]]/}" ]; then
+            echo "::error::CHANGELOG.md has no entries for ${version}."
+            exit 1
+          fi
+
+          # The package that the action runs, as pinned in action.yml (e.g. SPREEN_PR_VERSION: 1.0.0).
+          read -r name package_version < <(sed -nE 's/^ *SPREEN_([A-Z]+)_VERSION: *([0-9][^ ]*).*/\1 \2/p' action.yml)
+          package="spreen-${name,,}"
+          package_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY_OWNER}/${package}"
+
+          previous="$(git tag --list 'v*.*.*' --sort=version:refname | awk -v tag="$GITHUB_REF_NAME" '$0 == tag { print last; exit } { last = $0 }')"
+          if [ -n "$previous" ]; then
+            changes="${url}/compare/${previous}...${GITHUB_REF_NAME}"
+          else
+            changes="${url}/commits/${GITHUB_REF_NAME}"
+          fi
+
+          number="$(grep -cE '^## ' <<< "$section" || true)"
+          {
+            echo "\`uses: ${GITHUB_REPOSITORY}@${GITHUB_REF_NAME%%.*}\` — powered by [\`${package}\`](${package_url}) ${package_version}."
+            echo "$section"
+            echo
+            echo "## $((number + 1)). Related Packages"
+            echo
+            echo "- Source code of the package: [${GITHUB_REPOSITORY_OWNER}/${package}](${package_url})"
+            echo "- [${package} on PyPI](https://pypi.org/project/${package}/)"
+            echo "- [${package} on RubyGems](https://rubygems.org/gems/${package})"
+            echo "- [${package} on npm](https://www.npmjs.com/package/${package})"
+            echo
+            echo "## $((number + 2)). Full Changelog"
+            echo
+            echo "$changes"
+          } > "${RUNNER_TEMP}/notes.md"
+          cat "${RUNNER_TEMP}/notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::notice::The release ${GITHUB_REF_NAME} exists already."
+            exit 0
+          fi
+          # A fix for an older version must not become the latest release.
+          newest="$(git tag --list 'v*.*.*' --sort=-version:refname | head -n 1)"
+          latest=false
+          if [ "$newest" = "$GITHUB_REF_NAME" ]; then latest=true; fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "${RUNNER_TEMP}/notes.md" --latest="$latest"
+
+      - name: Move the floating major tag
+        run: |
+          set -euo pipefail
+          major="${GITHUB_REF_NAME%%.*}"
+          newest="$(git tag --list "${major}.*.*" --sort=-version:refname | head -n 1)"
+          if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+            echo "::notice::${major} stays at ${newest}, which is newer than ${GITHUB_REF_NAME}."
+            exit 0
+          fi
+          git push --force origin "$(git rev-parse HEAD):refs/tags/${major}"

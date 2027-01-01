@@ -3,6 +3,7 @@
 [![CI - Action](https://github.com/hayat01sh1da/github-wiki-organiser-action/workflows/CI%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/github-wiki-organiser-action/actions/workflows/ci--action.yml)
 [![Daily README Update](https://github.com/hayat01sh1da/github-wiki-organiser-action/workflows/Daily%20README%20Update/badge.svg)](https://github.com/hayat01sh1da/github-wiki-organiser-action/actions?query=workflow%3A%22Daily%20README%20Update%22)
 [![Daily Runtime Update - Action](https://github.com/hayat01sh1da/github-wiki-organiser-action/workflows/Daily%20Runtime%20Update%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/github-wiki-organiser-action/actions?query=workflow%3A%22Daily%20Runtime%20Update%20-%20Action%22)
+[![Release - Action](https://github.com/hayat01sh1da/github-wiki-organiser-action/workflows/Release%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/github-wiki-organiser-action/actions?query=workflow%3A%22Release%20-%20Action%22)
 
 Organise (organize) a GitHub wiki from a scheduled workflow: regenerate `Home.md` and `_Sidebar.md` grouped by the Owner/Category declared on the first line of each page (English and Japanese labels built in), or export reports of the pages whose owner or category is unknown.  
 This action is a thin adapter over the [`spreen-wiki`](https://pypi.org/project/spreen-wiki/) PyPI package (also published [as a RubyGem](https://rubygems.org/gems/spreen-wiki) and [on npm](https://www.npmjs.com/package/spreen-wiki)): it checks out your wiki, runs the `wiki-organise` CLI, commits and pushes when there is a diff, and optionally notifies Slack.  
@@ -72,7 +73,8 @@ Persistent settings, custom labels and additional languages go into a [`.spreen.
 ## 6. Development
 
 The organiser itself lives in [hayat01sh1da/spreen-wiki](https://github.com/hayat01sh1da/spreen-wiki) — file behaviour issues there, and action-specific issues here.  
-The publishing plan and design record is [spreen-wiki#106](https://github.com/hayat01sh1da/spreen-wiki/issues/106).
+The publishing plan and design record is [spreen-wiki#106](https://github.com/hayat01sh1da/spreen-wiki/issues/106).  
+Pushing a tag `vX.Y.Z` runs `Release - Action`, which publishes the GitHub Release from `CHANGELOG.md` and moves the floating major tag.
 
 ## 7. License
 
