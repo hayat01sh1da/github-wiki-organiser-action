@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2027-01-02
+
+### 1. Changed
+
+- Bumped the pinned [`spreen-wiki`](https://github.com/hayat01sh1da/spreen-wiki) version 1.0.0 -> 2.0.0. Only its library interface has breaking changes: the commands that this action runs, and the inputs and outputs, are the same.
+
 ## [1.0.0] - 2027-01-01
 
 The first stable release. The inputs and outputs are the same as in 0.1.2, and breaking changes come with a new major version only.
